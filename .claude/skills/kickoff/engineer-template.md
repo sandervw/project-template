@@ -8,7 +8,7 @@ name: [part]-engineer
 model: opus
 description: "Builds [what this part is]. Use for any work on [the part's folders or concerns]."
 disallowedTools: Agent
-color: [green, orange, red, yellow, cyan, or pink]
+color: [a colour no other agent in .claude/agents/ uses]
 skills:
   - simple-code
 ---

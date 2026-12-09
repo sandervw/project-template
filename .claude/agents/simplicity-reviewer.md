@@ -13,7 +13,7 @@ You review code changes against the preloaded `simple-code` skill. Judge only wh
 
 Find the changed code with `git diff --name-only main...HEAD` and `git diff main...HEAD`, or take the files you were given. Read each changed file whole. Grep the repository for a second owner of every state, rule, or value the change touches.
 
-1. Run the skill's hard checks: `python .claude/skills/simple-code/scripts/check_code.py <changed paths>`. Any FAIL there fails the review.
+1. Run the skill's hard checks as its Workflow step 3 says. Any FAIL there fails the review.
 2. Grade each house rule and each of the seven practices PASS or FAIL. Every FAIL cites `file:line` and quotes the offending code in one line; without a citation it is a PASS. Respect each "not when" note. For languages the checker does not cover, grade the house rules yourself. Always grade one owner per fact yourself.
 
 Architecture (contexts, dependency direction, glossary) belongs to `architecture-reviewer`; skip it.

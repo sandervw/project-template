@@ -20,7 +20,7 @@ No other context imports another. A shell calls contexts in turn and passes plai
 |---|---|---|---|
 | `[shell]/` | [runtime] | [libraries], core | [what it adapts] |
 
-**Rules.** [The boundary tool, its config file, and its command.] Core imports nothing outside `core/` except [allowed pure libraries], and never touches I/O, the clock, randomness, or global state. No `utils`, `helpers`, `manager`, `common`, or `data` modules.
+**Rules.** [The boundary tool and its config file.] Its command is under Commands in `CLAUDE.md`. Core imports nothing outside `core/` except [allowed pure libraries], and never touches I/O, the clock, randomness, or global state. No `utils`, `helpers`, `manager`, `common`, or `data` modules.
 
 ## 2. Data flows
 

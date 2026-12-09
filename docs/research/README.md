@@ -1,6 +1,6 @@
 # Research
 
-Tradeoff briefs, one per decision, `docs/research/<topic>.md`, under 700 words. The decision itself lives in the current docs; a brief keeps the options and reasons behind it. If a topic is researched again, its brief is rewritten in place.
+Tradeoff briefs, one per decision, `docs/research/<topic>.md`. The decision itself lives in the current docs; a brief keeps the options and reasons behind it. If a topic is researched again, its brief is rewritten in place.
 
 Each brief has:
 

@@ -10,13 +10,13 @@ gh repo create <name> --template sandervw/project-template --private --clone
 
 Then open the new folder in Claude Code and run `/kickoff`. The CTO agent walks you through the idea and every decision, one question at a time, with researched options and tradeoffs, then fills in the docs, tooling, and backlog.
 
-Needs Python 3.10 or newer (hooks and checks), the GitHub CLI, and Claude Code. `python -m pip install ruff` for Python projects.
+Needs Python 3.10 or newer (hooks and checks), the GitHub CLI, Claude Code, and the installs of each [checker language pack](.claude/skills/simple-code/SKILL.md#language-packs) the project uses.
 
 ## What every project gets
 
 - **Always a repo, always agent-built.** You are the CEO; a CTO agent plans, builds, reviews, merges, and deploys through PRs, and handles every secret itself. `CLAUDE.md` is its manual; `/handoff` its running notes.
 - **Domain-driven design.** A pure functional core split into bounded contexts, adapter shells with no business rules, a glossary, and a machine-checked boundary rule.
-- **Simple code.** Seven practices and hard house rules (comments of 12 words or fewer, full-word names, files under 300 lines, docs under 700 words), checked on every edit and in CI.
+- **Simple code.** Seven practices and house rules in the [`simple-code` skill](.claude/skills/simple-code/SKILL.md), checked on every edit and in CI.
 - **Fewest tests possible.** A tester agent that cannot see the code writes exactly one black-box test per user-side use case. Integration tests cover storage, services, and hardware. No unit tests.
 - **Three reviewers.** Simplicity, architecture, and security, with a hook that blocks merging until they pass on the latest commit.
 - **Current docs, no history.** Docs describe the design as it is now; tradeoffs live in research briefs.

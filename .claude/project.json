@@ -1,19 +1,21 @@
 {
   "reviews": {
     "codeSuffixes": [
-      ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
+      ".py", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
       ".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".java", ".kt",
       ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart"
     ],
     "securityPaths": [
       ".github/",
       ".claude/hooks/",
+      ".claude/skills/simple-code/scripts/",
+      ".claude/agents/blackbox-tester.md",
       ".claude/settings.json",
       ".claude/project.json"
     ]
   },
   "blackbox": {
-    "readablePaths": ["docs/use-cases", "tests/blackbox"],
+    "readablePaths": ["docs/use-cases"],
     "specFolder": "tests/blackbox",
     "testCommands": [],
     "startCommands": [],
