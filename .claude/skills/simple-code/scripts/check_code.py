@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rules import (
     MAX_MARKDOWN_WORDS,
+    SKILL_FOLDER,
     SKIPPED_FOLDERS,
     Finding,
     Severity,
@@ -21,7 +22,7 @@ from rules import (
 )
 from typescript_rules import TYPESCRIPT_SUFFIXES, check_typescript, run_eslint
 
-PROJECT_CONFIG = Path(__file__).resolve().parents[3] / "project.json"
+PROJECT_CONFIG = SKILL_FOLDER.parents[1] / "project.json"
 CODE_SUFFIXES = json.loads(PROJECT_CONFIG.read_text(encoding="utf-8"))["reviews"]["codeSuffixes"]
 CHECKED_SUFFIXES = {".md", *CODE_SUFFIXES}
 

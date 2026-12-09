@@ -4,8 +4,8 @@ import { defineConfig } from "eslint/config";
 import typescriptEslint from "typescript-eslint";
 
 const SHARED_RULES = JSON.parse(readFileSync(new URL("./shared-rules.json", import.meta.url), "utf8"));
-const { bannedShortForms, allowedShortNames, minimumNameLength, coreFolder } = SHARED_RULES;
-const SOURCE_FILES = "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}";
+const { bannedShortForms, allowedShortNames, minimumNameLength, coreFolder, typescriptSuffixes } = SHARED_RULES;
+const SOURCE_FILES = `*.{${typescriptSuffixes.map((suffix) => suffix.slice(1)).join(",")}}`;
 
 const lowerWords = bannedShortForms.join("|");
 const capitalWords = bannedShortForms.map((word) => word[0].toUpperCase() + word.slice(1)).join("|");

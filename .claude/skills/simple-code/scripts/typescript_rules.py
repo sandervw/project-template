@@ -7,10 +7,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from rules import Finding, Severity, check_file_length, comment_length_findings
+from rules import SHARED_RULES, SKILL_FOLDER, Finding, Severity, check_file_length, comment_length_findings
 
-TYPESCRIPT_SUFFIXES = {".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"}
-ESLINT_CONFIG = Path(__file__).resolve().parent.parent / "eslint.config.mjs"
+TYPESCRIPT_SUFFIXES = set(SHARED_RULES["typescriptSuffixes"])
+ESLINT_CONFIG = SKILL_FOLDER / "eslint.config.mjs"
 QUOTES = {"'", '"', "`"}
 EXPORT_PATTERN = re.compile(
     r"export\s+(default\s+)?(declare\s+)?(async\s+)?(abstract\s+)?(function|class)\b"

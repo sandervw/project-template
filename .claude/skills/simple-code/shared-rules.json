@@ -13,5 +13,6 @@
   ],
   "allowedShortNames": ["id", "url", "api", "_"],
   "minimumNameLength": 3,
-  "coreFolder": "core"
+  "coreFolder": "core",
+  "typescriptSuffixes": [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]
 }
