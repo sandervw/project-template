@@ -1,24 +1,15 @@
 // Simple-code lint rules for TypeScript; numbers refer to SKILL.md.
+import { readFileSync } from "node:fs";
 import { defineConfig } from "eslint/config";
 import typescriptEslint from "typescript-eslint";
 
-// Keep in sync with BANNED_WORDS in scripts/rules.py.
-const BANNED_WORDS = [
-  "acc", "addr", "arg", "args", "attr", "attrs", "avg", "btn", "buf",
-  "calc", "cfg", "cls", "cmd", "cnt", "conf", "conn", "csv", "ctx",
-  "cur", "curr", "desc", "dest", "dict", "dir", "doc", "dst", "elem",
-  "env", "err", "evt", "exc", "exe", "expr", "fmt", "func", "gen",
-  "hdr", "html", "http", "https", "idx", "img", "impl", "init", "iter",
-  "json", "kwargs", "len", "lib", "lst", "mgr", "msg", "num", "obj",
-  "opt", "opts", "param", "params", "pkg", "pos", "prev", "proc",
-  "prop", "ptr", "pwd", "qty", "recv", "ref", "req", "res", "resp",
-  "ret", "seq", "sql", "src", "srv", "str", "tmp", "txt", "usr",
-  "util", "utils", "uuid", "val", "vals", "var", "vars", "xml",
-];
+const SHARED_RULES = JSON.parse(readFileSync(new URL("./shared-rules.json", import.meta.url), "utf8"));
+const { bannedShortForms, allowedShortNames, minimumNameLength, coreFolder } = SHARED_RULES;
+const SOURCE_FILES = "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}";
 
-const lowerWords = BANNED_WORDS.join("|");
-const capitalWords = BANNED_WORDS.map((word) => word[0].toUpperCase() + word.slice(1)).join("|");
-const upperWords = BANNED_WORDS.map((word) => word.toUpperCase()).join("|");
+const lowerWords = bannedShortForms.join("|");
+const capitalWords = bannedShortForms.map((word) => word[0].toUpperCase() + word.slice(1)).join("|");
+const upperWords = bannedShortForms.map((word) => word.toUpperCase()).join("|");
 const bannedNamePattern = [
   `(^|_)(${lowerWords})($|_|[A-Z0-9])`,
   `[a-z0-9](${capitalWords})($|_|[A-Z0-9])`,
@@ -26,27 +17,30 @@ const bannedNamePattern = [
   `(^|_)(${upperWords})($|_)`,
 ].join("|");
 
+const BOOLEAN_FLAG_MESSAGE = "Boolean flag parameter (2, 5); split the function or use an enum.";
+const CLOCK_MESSAGE = "Core code reads the clock (1); pass the time in.";
 const MODULE_STATE = {
   selector: "Program > VariableDeclaration[kind=/^(let|var)$/]",
   message: "Module-level mutable state (4); pass state in instead.",
 };
 const BOOLEAN_FLAG = {
   selector: ":matches(FunctionDeclaration, MethodDefinition > FunctionExpression) > Identifier[typeAnnotation.typeAnnotation.type='TSBooleanKeyword']",
-  message: "Boolean flag parameter (2, 5); split the function or use an enum.",
+  message: BOOLEAN_FLAG_MESSAGE,
 };
 const BOOLEAN_DEFAULT = {
   selector: ":matches(FunctionDeclaration, MethodDefinition > FunctionExpression) > AssignmentPattern[right.raw=/^(true|false)$/]",
-  message: "Boolean flag parameter (2, 5); split the function or use an enum.",
+  message: BOOLEAN_FLAG_MESSAGE,
 };
 const CLOCK_READ = {
   selector: "NewExpression[callee.name='Date'][arguments.length=0]",
-  message: "Core code reads the clock (1); pass the time in.",
+  message: CLOCK_MESSAGE,
 };
+const SHARED_SYNTAX = [MODULE_STATE, BOOLEAN_FLAG, BOOLEAN_DEFAULT];
 
 export default defineConfig(
-  { ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/*.d.ts"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "**/build/**"] },
   {
-    files: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    files: [`**/${SOURCE_FILES}`],
     languageOptions: {
       parser: typescriptEslint.parser,
       parserOptions: { ecmaFeatures: { jsx: true } },
@@ -58,7 +52,14 @@ export default defineConfig(
       "max-params": ["error", 4],
       "no-else-return": ["error", { allowElseIf: false }],
       "no-empty": ["error", { allowEmptyCatch: false }],
-      "id-length": ["error", { min: 3, exceptions: ["id", "_"], properties: "never" }],
+      "id-length": [
+        "error",
+        {
+          min: minimumNameLength,
+          exceptions: allowedShortNames.filter((name) => name.length < minimumNameLength),
+          properties: "never",
+        },
+      ],
       "@typescript-eslint/naming-convention": [
         "error",
         {
@@ -67,11 +68,11 @@ export default defineConfig(
           custom: { regex: bannedNamePattern, match: false },
         },
       ],
-      "no-restricted-syntax": ["error", MODULE_STATE, BOOLEAN_FLAG, BOOLEAN_DEFAULT],
+      "no-restricted-syntax": ["error", ...SHARED_SYNTAX],
     },
   },
   {
-    files: ["**/core/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+    files: [`**/${coreFolder}/**/${SOURCE_FILES}`],
     rules: {
       "no-restricted-globals": [
         "error",
@@ -82,14 +83,14 @@ export default defineConfig(
       ],
       "no-restricted-properties": [
         "error",
-        { object: "Date", property: "now", message: "Core code reads the clock (1); pass the time in." },
+        { object: "Date", property: "now", message: CLOCK_MESSAGE },
         { object: "Math", property: "random", message: "Core code uses randomness (1); pass a seed in." },
       ],
       "no-restricted-imports": [
         "error",
         { patterns: ["node:*", "fs", "child_process"] },
       ],
-      "no-restricted-syntax": ["error", MODULE_STATE, BOOLEAN_FLAG, BOOLEAN_DEFAULT, CLOCK_READ],
+      "no-restricted-syntax": ["error", ...SHARED_SYNTAX, CLOCK_READ],
     },
   },
 );

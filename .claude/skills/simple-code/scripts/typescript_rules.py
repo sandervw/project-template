@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from rules import MAX_CODE_LINES, MAX_COMMENT_WORDS, Finding, Severity
+from rules import Finding, Severity, check_file_length, comment_length_findings
 
 TYPESCRIPT_SUFFIXES = {".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"}
 ESLINT_CONFIG = Path(__file__).resolve().parent.parent / "eslint.config.mjs"
@@ -71,13 +71,8 @@ def find_comments(source: str) -> list[tuple[int, str]]:
 
 def check_comment_length(path: str, source: str) -> list[Finding]:
     """Fail any comment or JSDoc block longer than the word limit."""
-    findings = []
-    for line, text in find_comments(source):
-        word_count = len(text.replace("*", " ").split())
-        if word_count > MAX_COMMENT_WORDS:
-            message = f"comment has {word_count} words; limit is {MAX_COMMENT_WORDS}"
-            findings.append(Finding(path, line, "comment-length", message, Severity.FAIL))
-    return findings
+    comments = [(line, text.replace("*", " ").split()) for line, text in find_comments(source)]
+    return comment_length_findings(path, comments)
 
 
 def has_jsdoc_above(lines: list[str], index: int) -> bool:
@@ -104,6 +99,11 @@ def check_jsdoc_presence(path: str, source: str) -> list[Finding]:
     return findings
 
 
+def is_declaration_file(path: str) -> bool:
+    """Return true for a .d.ts declaration file, which no check reads."""
+    return path.endswith(".d.ts")
+
+
 def find_eslint(path: str) -> tuple[str, Path] | None:
     """Return the project's eslint executable and folder, searching upward."""
     for folder in Path(path).resolve().parents:
@@ -128,7 +128,7 @@ def run_eslint(paths: list[str]) -> list[Finding]:
     """Run ESLint once per project folder and convert its findings."""
     projects: dict[tuple[str, Path], list[str]] = {}
     findings = []
-    for path in (path for path in paths if not path.endswith(".d.ts")):
+    for path in (path for path in paths if not is_declaration_file(path)):
         located = find_eslint(path)
         if located is None:
             findings.append(Finding(path, 1, "eslint", "eslint is not installed; lint checks skipped", Severity.WARN))
@@ -158,11 +158,6 @@ def lint_project(executable: str, project_folder: Path, paths: list[str]) -> lis
 
 def check_typescript(path: str, source: str) -> list[Finding]:
     """Run every TypeScript check except ESLint on one file's source."""
-    if path.endswith(".d.ts"):
+    if is_declaration_file(path):
         return []
-    findings = check_comment_length(path, source) + check_jsdoc_presence(path, source)
-    line_count = len(source.splitlines())
-    if line_count > MAX_CODE_LINES:
-        message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
-        findings.append(Finding(path, 1, "file-length", message, Severity.WARN))
-    return findings
+    return check_comment_length(path, source) + check_jsdoc_presence(path, source) + check_file_length(path, source)

@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 from rules import (
-    MAX_CODE_LINES,
     MAX_MARKDOWN_WORDS,
     SKIPPED_FOLDERS,
     Finding,
@@ -16,6 +15,7 @@ from rules import (
     check_core_purity,
     check_docstring_length,
     check_docstring_presence,
+    check_file_length,
     check_names,
     run_ruff,
 )
@@ -36,10 +36,7 @@ def check_python(path: str, source: str) -> list[Finding]:
     findings = check_comment_length(path, source)
     for check in (check_docstring_length, check_docstring_presence, check_names, check_core_purity):
         findings += check(path, tree)
-    line_count = len(source.splitlines())
-    if line_count > MAX_CODE_LINES:
-        message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
-        findings.append(Finding(path, 1, "file-length", message, Severity.WARN))
+    findings += check_file_length(path, source)
     return findings + run_ruff(path)
 
 
@@ -54,15 +51,6 @@ def check_markdown(path: str, text: str) -> list[Finding]:
     return [Finding(path, 1, "document-length", message, Severity.WARN)]
 
 
-def check_other_code(path: str, text: str) -> list[Finding]:
-    """Warn when a file in a language without a pack runs long."""
-    line_count = len(text.splitlines())
-    if line_count <= MAX_CODE_LINES:
-        return []
-    message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
-    return [Finding(path, 1, "file-length", message, Severity.WARN)]
-
-
 def check_file(path: Path) -> list[Finding]:
     """Dispatch one file to the checks for its type."""
     text = path.read_text(encoding="utf-8")
@@ -72,7 +60,7 @@ def check_file(path: Path) -> list[Finding]:
         return check_markdown(str(path), text)
     if path.suffix in TYPESCRIPT_SUFFIXES:
         return check_typescript(str(path), text)
-    return check_other_code(str(path), text)
+    return check_file_length(str(path), text)
 
 
 def collect_files(targets: list[str]) -> list[Path]:

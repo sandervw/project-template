@@ -11,29 +11,21 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-# Edit these settings to fit the repository.
+# Changing a limit? Make the SKILL.md house rules say the same number.
 MAX_COMMENT_WORDS = 12
 MAX_CODE_LINES = 300
 MAX_MARKDOWN_WORDS = 700
-ALLOWED_SHORT_NAMES = {"id", "url", "api"}
-EXEMPT_NAMES = {"self", "_"}
+SKILL_FOLDER = Path(__file__).resolve().parent.parent
+SHARED_RULES = json.loads((SKILL_FOLDER / "shared-rules.json").read_text(encoding="utf-8"))
+BANNED_WORDS = set(SHARED_RULES["bannedShortForms"])
+ALLOWED_SHORT_NAMES = set(SHARED_RULES["allowedShortNames"])
+MINIMUM_NAME_LENGTH = SHARED_RULES["minimumNameLength"]
+CORE_FOLDER = SHARED_RULES["coreFolder"]
+EXEMPT_NAMES = {"self"}
 SMALL_WORDS = {
     "a", "an", "as", "at", "be", "by", "do", "go", "if", "in", "is",
     "it", "me", "my", "no", "of", "on", "or", "so", "to", "up", "we",
 }
-BANNED_WORDS = {
-    "acc", "addr", "arg", "args", "attr", "attrs", "avg", "btn", "buf",
-    "calc", "cfg", "cls", "cmd", "cnt", "conf", "conn", "csv", "ctx",
-    "cur", "curr", "desc", "dest", "dict", "dir", "doc", "dst", "elem",
-    "env", "err", "evt", "exc", "exe", "expr", "fmt", "func", "gen",
-    "hdr", "html", "http", "https", "idx", "img", "impl", "init", "iter",
-    "json", "kwargs", "len", "lib", "lst", "mgr", "msg", "num", "obj",
-    "opt", "opts", "param", "params", "pkg", "pos", "prev", "proc",
-    "prop", "ptr", "pwd", "qty", "recv", "ref", "req", "res", "resp",
-    "ret", "seq", "sql", "src", "srv", "str", "tmp", "txt", "usr",
-    "util", "utils", "uuid", "val", "vals", "var", "vars", "xml",
-}
-CORE_FOLDER_NAMES = {"core"}
 CORE_FORBIDDEN_IMPORTS = {
     "sqlite3", "requests", "httpx", "urllib", "socket", "subprocess",
     "shutil", "pyodbc", "psycopg2", "sqlalchemy", "boto3", "random",
@@ -47,7 +39,7 @@ SKIPPED_FOLDERS = {
     "build", "target", "coverage", "playwright-report", "test-results",
     "vendor", "worktrees",
 }
-RUFF_CONFIG = Path(__file__).resolve().parent.parent / "ruff.toml"
+RUFF_CONFIG = SKILL_FOLDER / "ruff.toml"
 WORD_PATTERN = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 
 
@@ -74,18 +66,30 @@ class Finding:
         return f"{self.severity.value} {location} [{self.rule}] {self.message}"
 
 
+def check_file_length(path: str, text: str) -> list[Finding]:
+    """Warn when a code file runs past the line limit."""
+    line_count = len(text.splitlines())
+    if line_count <= MAX_CODE_LINES:
+        return []
+    message = f"file has {line_count} lines; consider splitting past {MAX_CODE_LINES}"
+    return [Finding(path, 1, "file-length", message, Severity.WARN)]
+
+
+def comment_length_findings(path: str, comments: list[tuple[int, list[str]]]) -> list[Finding]:
+    """Fail each (line, words) comment longer than the word limit."""
+    findings = []
+    for line, words in comments:
+        if len(words) > MAX_COMMENT_WORDS:
+            message = f"comment has {len(words)} words; limit is {MAX_COMMENT_WORDS}"
+            findings.append(Finding(path, line, "comment-length", message, Severity.FAIL))
+    return findings
+
+
 def check_comment_length(path: str, source: str) -> list[Finding]:
     """Fail any hash comment longer than the word limit."""
-    findings = []
     tokens = tokenize.generate_tokens(io.StringIO(source).readline)
-    for token in tokens:
-        if token.type != tokenize.COMMENT:
-            continue
-        word_count = len(token.string.lstrip("#").split())
-        if word_count > MAX_COMMENT_WORDS:
-            message = f"comment has {word_count} words; limit is {MAX_COMMENT_WORDS}"
-            findings.append(Finding(path, token.start[0], "comment-length", message, Severity.FAIL))
-    return findings
+    comments = [(token.start[0], token.string.lstrip("#").split()) for token in tokens if token.type == tokenize.COMMENT]
+    return comment_length_findings(path, comments)
 
 
 def check_docstring_length(path: str, tree: ast.Module) -> list[Finding]:
@@ -146,7 +150,7 @@ def word_problem(word: str, word_count: int) -> str | None:
         return f"'{word}' is a short form; spell it out"
     if word in SMALL_WORDS and word_count > 1:
         return None
-    if len(word) < 3:
+    if len(word) < MINIMUM_NAME_LENGTH:
         return f"'{word}' is too short to be descriptive"
     return None
 
@@ -203,7 +207,7 @@ def imported_modules(node: ast.AST) -> list[str]:
 
 def check_core_purity(path: str, tree: ast.Module) -> list[Finding]:
     """Fail input, output, logging, clock, or randomness inside core folders."""
-    if not CORE_FOLDER_NAMES & set(Path(path).parts):
+    if CORE_FOLDER not in Path(path).parts:
         return []
     findings = []
     for node in ast.walk(tree):
