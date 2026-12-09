@@ -37,9 +37,11 @@ CORE_FOLDER_NAMES = {"core"}
 CORE_FORBIDDEN_IMPORTS = {
     "sqlite3", "requests", "httpx", "urllib", "socket", "subprocess",
     "shutil", "pyodbc", "psycopg2", "sqlalchemy", "boto3", "random",
+    "logging", "secrets",
 }
 CORE_FORBIDDEN_CALLS = {"open", "print", "input"}
 CORE_FORBIDDEN_METHODS = {"now", "today", "utcnow"}
+CORE_RANDOM_ID_CALLS = {"uuid1", "uuid4"}
 SKIPPED_FOLDERS = {
     ".git", ".venv", "venv", "node_modules", "__pycache__", "dist",
     "build", "target", "coverage", "playwright-report", "test-results",
@@ -180,9 +182,9 @@ def check_names(path: str, tree: ast.Module) -> list[Finding]:
 def forbidden_call(call: ast.Call) -> str | None:
     """Return the side-effecting call name, if this call has one."""
     function = call.func
-    if isinstance(function, ast.Name) and function.id in CORE_FORBIDDEN_CALLS:
+    if isinstance(function, ast.Name) and function.id in CORE_FORBIDDEN_CALLS | CORE_RANDOM_ID_CALLS:
         return function.id
-    if isinstance(function, ast.Attribute) and function.attr in CORE_FORBIDDEN_METHODS:
+    if isinstance(function, ast.Attribute) and function.attr in CORE_FORBIDDEN_METHODS | CORE_RANDOM_ID_CALLS:
         return function.attr
     is_clock = isinstance(function, ast.Attribute) and function.attr == "time"
     if is_clock and isinstance(function.value, ast.Name) and function.value.id == "time":
@@ -200,7 +202,7 @@ def imported_modules(node: ast.AST) -> list[str]:
 
 
 def check_core_purity(path: str, tree: ast.Module) -> list[Finding]:
-    """Fail input, output, clock, or randomness inside core folders."""
+    """Fail input, output, logging, clock, or randomness inside core folders."""
     if not CORE_FOLDER_NAMES & set(Path(path).parts):
         return []
     findings = []
