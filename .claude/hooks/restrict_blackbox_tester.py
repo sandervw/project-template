@@ -87,9 +87,10 @@ def path_violation(tool_name, tool_input, root, settings):
     if glob_leaves_folders:
         return f"Glob pattern leaves the allowed folders: {pattern}"
     raw_path = tool_input.get(PATH_TOOLS[tool_name], "")
-    allowed = [resolve(path, root) for path in settings["readablePaths"]]
+    readable = [*settings["readablePaths"], settings["specFolder"]]
+    allowed = [resolve(path, root) for path in readable]
     if not raw_path or not is_within(resolve(raw_path, root), allowed):
-        return f"{tool_name} on '{raw_path}' is blocked. Allowed: {', '.join(settings['readablePaths'])}."
+        return f"{tool_name} on '{raw_path}' is blocked. Allowed: {', '.join(readable)}."
     return None
 
 

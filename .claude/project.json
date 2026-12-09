@@ -13,7 +13,7 @@
     ]
   },
   "blackbox": {
-    "readablePaths": ["docs/use-cases", "tests/blackbox"],
+    "readablePaths": ["docs/use-cases"],
     "specFolder": "tests/blackbox",
     "testCommands": [],
     "startCommands": [],
