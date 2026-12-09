@@ -26,7 +26,7 @@ Break the idea into parts the product needs, with no technology yet. Show the li
 
 Work through [agenda.md](agenda.md), part by part. For each question:
 
-1. If it needs fresh facts, research it and write the brief first. For several independent questions, use general-purpose agents in parallel, each with one topic, the brief format, and a 15 to 30 minute time box.
+1. If it needs fresh facts, research it and write the brief first.
 2. Give a three-sentence summary of the options and your recommendation, with an analogy if the tradeoff is abstract. Point to the brief.
 3. Ask one question with `AskUserQuestion`: two to four options, recommended first and marked "(Recommended)", each option's description naming its main tradeoff.
 4. When the CEO answers, restate the decision in one line and write it into the doc that owns it. If the answer raises a new question, ask it next.
