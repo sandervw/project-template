@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+RESEARCH_FOLDER = "docs/research/"
 COMMIT_COMMAND = re.compile(r"(?:^|[;&|(\n])\s*git\s+(?:-C\s+\S+\s+)?commit\b")
 REMINDER = """**STOP.** Before this commit, reread these docs:
 {paths}
@@ -34,14 +35,15 @@ def git(root: Path, *command: str) -> str:
 
 
 def changed_documents(root: Path) -> list[str]:
-    """List changed or new Markdown files, staged or not."""
+    """List changed or new Markdown files outside research briefs, staged or not."""
     entries = git(root, "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all").split("\0")
     documents = []
     for entry in entries:
         status, path = entry[:2], entry[3:]
         is_markdown = path.endswith(".md")
+        is_research = path.startswith(RESEARCH_FOLDER)
         is_deleted = "D" in status
-        if is_markdown and not is_deleted:
+        if is_markdown and not is_research and not is_deleted:
             documents.append(path)
     return sorted(documents)
 

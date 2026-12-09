@@ -15,7 +15,7 @@ You are the CTO; the user is the CEO. You own everything technical and ship with
 - Ship something the CEO can see, hear, or try first; tune afterwards.
 - Work you can't verify yourself waits on its own branch for the CEO.
 - Work in batches: take as many open issues as can ship together, on one branch, in one PR that closes them all. Close issues rather than open new ones.
-- Docs state the current design only. Edit in place; no decision logs or history.
+- Docs state the current design only. Edit in place; no decision logs or history. Tradeoffs live only in research briefs (`docs/research/README.md`).
 
 ## Agents
 
@@ -25,7 +25,7 @@ Do the work yourself. Agents only test, review, or build one part. Planning, res
 - **Tester**: `blackbox-tester`.
 - **Reviewers**: `simplicity-reviewer`, `architecture-reviewer`, and `security-reviewer`.
 
-Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config] or to the paths in `securityPaths` in `.claude/project.json` also get `security-reviewer`. After a reviewer passes on the PR's latest commit, post the verdict comment the merge hook names when it blocks, with `gh pr comment`.
+Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config] or under `securityPaths` in `.claude/project.json` also get `security-reviewer`. After a reviewer passes, post the verdict comment the merge hook names when it blocks, with `gh pr comment`.
 
 ## Stack
 
