@@ -9,7 +9,6 @@ from pathlib import Path
 from rules import (
     MAX_CODE_LINES,
     MAX_MARKDOWN_WORDS,
-    OTHER_CODE_SUFFIXES,
     SKIPPED_FOLDERS,
     Finding,
     Severity,
@@ -22,7 +21,9 @@ from rules import (
 )
 from typescript_rules import TYPESCRIPT_SUFFIXES, check_typescript, run_eslint
 
-CHECKED_SUFFIXES = {".py", ".md"} | TYPESCRIPT_SUFFIXES | OTHER_CODE_SUFFIXES
+PROJECT_CONFIG = Path(__file__).resolve().parents[3] / "project.json"
+CODE_SUFFIXES = json.loads(PROJECT_CONFIG.read_text(encoding="utf-8"))["reviews"]["codeSuffixes"]
+CHECKED_SUFFIXES = {".md", *CODE_SUFFIXES}
 
 
 def check_python(path: str, source: str) -> list[Finding]:

@@ -10,7 +10,7 @@ gh repo create <name> --template sandervw/project-template --private --clone
 
 Then open the new folder in Claude Code and run `/kickoff`. The CTO agent walks you through the idea and every decision, one question at a time, with researched options and tradeoffs, then fills in the docs, tooling, and backlog.
 
-Needs Python 3.10 or newer (hooks and checks), the GitHub CLI, and Claude Code. `python -m pip install ruff` for Python projects.
+Needs Python 3.10 or newer (hooks and checks), the GitHub CLI, Claude Code, and the installs of each [checker language pack](.claude/skills/simple-code/SKILL.md#language-packs) the project uses.
 
 ## What every project gets
 

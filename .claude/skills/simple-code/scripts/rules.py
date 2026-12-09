@@ -45,10 +45,6 @@ SKIPPED_FOLDERS = {
     "build", "target", "coverage", "playwright-report", "test-results",
     "vendor", "worktrees",
 }
-OTHER_CODE_SUFFIXES = {
-    ".c", ".h", ".cc", ".cpp", ".hpp", ".rs", ".go", ".java", ".kt",
-    ".cs", ".swift", ".rb", ".lua", ".sh", ".sql", ".zig", ".dart",
-}
 RUFF_CONFIG = Path(__file__).resolve().parent.parent / "ruff.toml"
 WORD_PATTERN = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 
