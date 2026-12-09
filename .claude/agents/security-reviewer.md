@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 model: opus
-description: Read-only security review with pass/fail verdicts. Use on any change touching auth, sessions, payments, storage, secrets, untrusted input, deploy config, .github, or .claude hooks and settings.
+description: Read-only security review with pass/fail verdicts. Use on any change to what CLAUDE.md and securityPaths in .claude/project.json name.
 tools: Read, Grep, Glob, Bash
 disallowedTools: Write, Edit, Agent
 color: pink

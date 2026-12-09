@@ -25,7 +25,7 @@ Do the work yourself. Agents only test, review, or build one part. Planning, res
 - **Tester**: `blackbox-tester`.
 - **Reviewers**: `simplicity-reviewer`, `architecture-reviewer`, and `security-reviewer`.
 
-Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config], `.github/`, or `.claude/` hooks, settings, and `project.json` also get `security-reviewer`. After a reviewer passes on the PR's latest commit, post the verdict comment the merge hook names when it blocks, with `gh pr comment`.
+Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config] or to the paths in `securityPaths` in `.claude/project.json` also get `security-reviewer`. After a reviewer passes on the PR's latest commit, post the verdict comment the merge hook names when it blocks, with `gh pr comment`.
 
 ## Stack
 

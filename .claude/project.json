@@ -8,6 +8,8 @@
     "securityPaths": [
       ".github/",
       ".claude/hooks/",
+      ".claude/skills/simple-code/scripts/",
+      ".claude/agents/blackbox-tester.md",
       ".claude/settings.json",
       ".claude/project.json"
     ]
