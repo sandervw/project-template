@@ -1,7 +1,6 @@
 """Block `gh pr merge` until review verdicts cover the PR's head commit."""
 
 # Verdicts are PR comments the CTO posts after a reviewer passes.
-# Only comments from the owner, members, and collaborators count.
 # Paths and suffixes come from the reviews block of .claude/project.json.
 # Fails closed: any error blocks the call with exit code 2.
 
@@ -35,14 +34,19 @@ def required_reviews(paths: list[str], settings: dict) -> list[str]:
     return reviews
 
 
+def short_commit(head: str) -> str:
+    """Shorten a commit hash the way verdict comments write it."""
+    return head[:7]
+
+
+def verdict(review: str, head: str) -> str:
+    """Return the comment text that records a passed review on this commit."""
+    return f"{review} review: PASS ({short_commit(head)})"
+
+
 def missing_reviews(required: list[str], comments: list[str], head: str) -> list[str]:
     """List required reviews with no PASS comment for this head commit."""
-    short_head = head[:7]
-    return [
-        review
-        for review in required
-        if not any(f"{review} review: PASS ({short_head})" in comment for comment in comments)
-    ]
+    return [review for review in required if not any(verdict(review, head) in comment for comment in comments)]
 
 
 def target_in(rest: str) -> str | None:
@@ -75,9 +79,9 @@ def merge_problem(command: str) -> str | None:
     if not missing:
         return None
     names = " and ".join(f"{review.lower()}-reviewer" for review in missing)
-    verdicts = ", ".join(f'"{review} review: PASS ({head[:7]})"' for review in missing)
+    verdicts = ", ".join(f'"{verdict(review, head)}"' for review in missing)
     return (
-        f"Merge blocked: PR #{number} needs {names} on commit {head[:7]}. "
+        f"Merge blocked: PR #{number} needs {names} on commit {short_commit(head)}. "
         f"Run each, fix every FAIL, then post {verdicts} with gh pr comment {number}."
     )
 
