@@ -38,7 +38,7 @@ Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to
 ## Rules
 
 - Follow the `simple-code` skill.
-- Domain-driven design: `core/<context>/` is pure (no I/O, clock, or randomness); shells hold no business rules. `docs/architecture.md` is binding, and the boundary check enforces it. Use the names in `docs/glossary.md`.
+- Domain-driven design: `core/<context>/` is pure (no I/O, clock, or randomness); shells hold no business rules. `docs/architecture.md` says which of its sections bind. Use the names in `docs/glossary.md`.
 - Fewest tests possible: exactly one black-box test per use case; integration tests cover storage, services, and hardware; no unit tests.
 - Use Context7 or official docs before using a library API.
 - Windows and Linux only; `python`, never `python3`.
