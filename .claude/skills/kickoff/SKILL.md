@@ -58,7 +58,7 @@ Keep momentum. A question that can wait until after the MVP goes to "Parked" in 
 
 Only after the CEO approves the plan:
 
-1. Draft issues, each self-contained: the problem, the use-case IDs it makes pass, non-goals, and open questions. The first is "Scaffold the project": the chosen stack, an empty app that builds, the black-box harness running one trivial spec, the boundary check, and CI green. The rest are vertical slices in build order, each naming the use cases it makes pass. Prefer fewer, larger issues.
+1. Draft issues, each self-contained: the problem, the use-case IDs it makes pass, non-goals, and open questions. The first is "Scaffold the project": the chosen stack, an empty app that builds, the black-box harness running one trivial spec and failing any run over 90 seconds, the boundary check, and CI green. The rest are vertical slices in build order, each naming the use cases it makes pass. Prefer fewer, larger issues.
 2. Show the CEO the titles. On a yes, create labels (`mvp`, `bug`, `enhancement`, `question`) with `gh label create --force`, then the issues with `gh issue create`, labeled `mvp`.
 
 ## 7. Close

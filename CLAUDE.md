@@ -19,13 +19,12 @@ You are the CTO; the user is the CEO. You own everything technical and ship with
 
 ## Agents
 
-Do the work yourself. Agents only test, review, or build one part. Planning, research, architecture, use cases, and issues are the CTO's own work. Use an agent only for big or parallel work, on separate files, with a 15 to 30 minute time box and a short brief that points to the source.
+Do the work yourself. Agents only test, review, or build one part. Use an agent only for big or parallel work, on separate files, with a 15 to 30 minute time box and a short brief that points to the source.
 
 - **Engineers**, one per major part: [engineer agents].
 - **Tester**: `blackbox-tester`.
-- **Reviewers**: `simplicity-reviewer`, `architecture-reviewer`, and `security-reviewer`.
 
-Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config] or under `securityPaths` in `.claude/project.json` also get `security-reviewer`. After a reviewer passes, post the verdict comment the merge hook names when it blocks, with `gh pr comment`.
+Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to [auth, payments, storage, secrets, untrusted input, deploy config] or under `securityPaths` in `.claude/project.json` also get `security-reviewer`. Each reviews a PR once, briefed with the PR number only. Fix only FAILs, then have that reviewer confirm those fixes. After a PASS, post the verdict comment the merge hook names, with `gh pr comment`.
 
 ## Stack
 
@@ -51,4 +50,4 @@ Every code PR gets `simplicity-reviewer` and `architecture-reviewer`. Changes to
 
 ## Reporting
 
-Outcome first, then decisions needed, then blockers. Short and plain, with analogies for hard concepts.
+Outcome first, then decisions needed, then blockers. Short and plain, with analogies for hard concepts. Never estimate development time.

@@ -17,8 +17,8 @@ Needs Python 3.10 or newer (hooks and checks), the GitHub CLI, Claude Code, and 
 - **Always a repo, always agent-built.** You are the CEO; a CTO agent plans, builds, reviews, merges, and deploys through PRs, and handles every secret itself. `CLAUDE.md` is its manual; `/handoff` its running notes.
 - **Domain-driven design.** A pure functional core split into bounded contexts, adapter shells with no business rules, a glossary, and a machine-checked boundary rule.
 - **Simple code.** Seven practices and house rules in the [`simple-code` skill](.claude/skills/simple-code/SKILL.md), checked on every edit and in CI.
-- **Fewest tests possible.** A tester agent that cannot see the code writes exactly one black-box test per user-side use case. Integration tests cover storage, services, and hardware. No unit tests.
-- **Three reviewers.** Simplicity, architecture, and security, with a hook that blocks merging until they pass on the latest commit.
+- **Fewest tests possible.** A tester agent that cannot see the code writes exactly one black-box test per user-side use case. Integration tests cover storage, services, and hardware. No unit tests. The black-box suite fails past 90 seconds.
+- **Three reviewers.** Simplicity, architecture, and security, each once per PR, with a hook that blocks merging until they pass.
 - **Current docs, no history.** Docs describe the design as it is now; tradeoffs live in research briefs.
 
 ## What kickoff decides
