@@ -21,6 +21,6 @@ Questions that can wait until after the MVP.
 
 ## Gotchas
 
-- `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until the review PASS comments name the head commit. Re-review after every push.
+- `gh pr merge` is blocked by `.claude/hooks/require_reviews.py` until each required review has a PASS comment on the PR.
 - An unquoted `: ` in an agent `description` breaks loading. Agent, skill, and hook changes need a session restart.
 - The blackbox-tester can run only what `.claude/project.json` allows; until kickoff fills it, it can only read and write specs. Escape backslashes in its `safeFlags` regexes as `\\`.
